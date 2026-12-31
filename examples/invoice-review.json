@@ -1,0 +1,57 @@
+{
+  "scenario": "invoice-review",
+  "package": {
+    "namespace": "review",
+    "version": "1.0.0",
+    "requires": ["Billing.Invoice.read.v1"],
+    "object": {
+      "fullName": "review__InvoiceReview__c",
+      "sharingModel": "Private",
+      "fields": [
+        {"fullName": "review__Invoice__c", "type": "Lookup", "referenceTo": "Invoice", "required": true, "write": "create"},
+        {"fullName": "review__Reason__c", "type": "Text", "required": true, "write": "draft"},
+        {"fullName": "review__Status__c", "type": "Picklist", "values": ["Draft", "Submitted", "Closed"], "default": "Draft", "write": "action"}
+      ]
+    },
+    "actions": [
+      {"name": "submitInvoiceReview", "from": "Draft", "to": "Submitted", "permission": "SubmitReview", "event": "review__ReviewSubmitted__e"},
+      {"name": "closeInvoiceReview", "from": "Submitted", "to": "Closed", "permission": "CloseReview", "allowAfterDisable": true}
+    ]
+  },
+  "sandboxes": [
+    {
+      "org": "A",
+      "app": "client-a",
+      "enabledVersion": "1.0.0",
+      "invoice": {"attributes": {"type": "Invoice", "url": "/services/data/v1/sobjects/Invoice/a01000000000001"}, "Id": "a01000000000001", "ExternalId__c": "INV-42", "CurrencyIsoCode": "CNY", "OutstandingMinor__c": 1200},
+      "users": [
+        {"id": "author", "permissions": ["ReadInvoice", "CreateReview", "ReadReview", "EditDraft", "SubmitReview"]},
+        {"id": "viewer", "permissions": ["ReadInvoice", "ReadReview"], "hiddenFields": ["review__Reason__c"]},
+        {"id": "reviewer", "permissions": ["ReadInvoice", "ReadReview", "CloseReview", "SubscribeReviewSubmitted"]}
+      ]
+    },
+    {
+      "org": "B",
+      "app": "client-b",
+      "enabledVersion": null,
+      "invoice": {"attributes": {"type": "Invoice", "url": "/services/data/v1/sobjects/Invoice/a01000000000002"}, "Id": "a01000000000002", "ExternalId__c": "INV-42", "CurrencyIsoCode": "CNY", "OutstandingMinor__c": 600},
+      "users": [{"id": "author", "permissions": ["ReadInvoice"]}]
+    }
+  ],
+  "draft": {
+    "org": "A",
+    "owner": "author",
+    "values": {"review__Invoice__c": "a01000000000001", "review__Reason__c": "请复核两次超额换电"},
+    "readShares": ["viewer", "reviewer"]
+  },
+  "submit": {"actor": "author", "recordId": "a02000000000001", "requestId": "req-42", "expectedVersion": 1},
+  "expectedAfterRetry": {
+    "status": "Submitted",
+    "version": 2,
+    "submissionCount": 1,
+    "distinctEventCount": 1,
+    "consumerEffectCount": 1,
+    "OutstandingMinor__c": 1200
+  },
+  "rejectedUpgrade": {"version": "2.0.0", "requires": ["Billing.Invoice.read.v2"], "keepEnabledVersion": "1.0.0"}
+}

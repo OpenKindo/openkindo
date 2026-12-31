@@ -1,0 +1,16 @@
+{
+  "name": "@kindo/setup",
+  "private": true,
+  "type": "module",
+  "exports": "./index.tsx",
+  "dependencies": {
+    "@radix-ui/react-tabs": "1.2.8",
+    "lucide-react": "1.96.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0"
+  }
+}

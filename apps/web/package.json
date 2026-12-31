@@ -1,0 +1,33 @@
+{
+  "name": "@kindo/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build --config vite.config.oss.mjs",
+    "build:local": "vite build",
+    "dev": "vite",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "6.0.1",
+    "@kindo/docs": "workspace:*",
+    "@kindo/setup": "workspace:*",
+    "@radix-ui/react-dialog": "1.3.8",
+    "@radix-ui/react-navigation-menu": "1.4.8",
+    "@tanstack/react-router": "1.172.1",
+    "i18next": "27.2.17",
+    "lucide-react": "1.96.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-i18next": "18.0.5"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "tailwindcss": "4.3.5",
+    "vite": "8.4.6",
+    "vite-plugin-ali-oss": "2.1.1"
+  }
+}

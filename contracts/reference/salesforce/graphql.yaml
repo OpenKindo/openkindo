@@ -1,0 +1,42 @@
+source: https://developer.salesforce.com/docs/platform/graphql/guide/intro-graphql-api.html
+version: "68.0"
+path: /services/data/v68.0/graphql
+method: POST
+operationId: graphql
+tags: [ GraphQL API ]
+summary: graphql
+description: 通过 GraphQL 操作查询获授权的对象，按响应中的 errors 检查部分失败。
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        type: object
+        required: [ query ]
+        properties:
+          query: { type: string }
+          operationName: { type: string }
+          variables: { type: object, additionalProperties: true }
+responses:
+  "200":
+    description: 处理结果
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            data:
+              type: [ object, "null" ]
+            errors:
+              type: array
+              items:
+                type: object
+                properties:
+                  message: { type: string }
+                  locations:
+                    type: array
+                    items: { type: object, additionalProperties: true }
+                  path:
+                    type: array
+                    items: {}
+                  extensions: { type: object, additionalProperties: true }

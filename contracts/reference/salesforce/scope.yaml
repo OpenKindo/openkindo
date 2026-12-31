@@ -1,0 +1,176 @@
+# 证据与产品职责的关联。模块状态见模块对照实施表，HTTP 操作状态见 OpenAPI。
+groups:
+  - module: org
+    product: P01
+    refs:
+      object: [Organization, UserLicense]
+      tooling: [SandboxInfo, SandboxProcess]
+      sample: [Tooling/Sandbox/List Sandboxes, Tooling/Sandbox/Get Sandbox, Tooling/Sandbox/Get Sandbox Status, Tooling/Sandbox/Create/Clone Sandbox]
+    boundary: 只开空 Sandbox。按可信开通清单确定独立 Org、区域、许可，不复制生产数据或凭据。
+
+  - module: identity
+    product: P01
+    refs:
+      object: [User, UserLogin, AuthSession]
+      metadata: [ExternalClientApplication, ExtlClntAppOauthSettings]
+      rest: [openidConfiguration, authorize, token, revoke, userInfo]
+      sample: [Auth/Web Server Flow 1, Auth/Web Server Flow 2, Auth/Client Credentials Flow, Auth/Refresh Token, Auth/Revoke Token, Auth/User Info, Auth/OpenID Connect Discovery Endpoint]
+    boundary: 登记应用和绑定，区分委托与应用身份。联调用受控身份源模拟，撤权再调用必须失败。
+
+  - module: permission-sets
+    product: P01
+    refs:
+      object: [PermissionSet, PermissionSetAssignment, ObjectPermissions, FieldPermissions, CustomPermission]
+      metadata: [PermissionSet, PermissionSetFieldPermissions, PermissionSetObjectPermissions, CustomPermission]
+    boundary: 通过受控管理操作分配和撤销。区分权限集定义与分配记录，应用上限、用户授权和启用范围同时生效。
+
+  - module: sharing
+    product: P01
+    refs:
+      object: [AccountShare, UserRecordAccess]
+      metadata: [SharingSettings]
+    boundary: AccountShare 仅示范标准对象的共享记录。验证 Private、所有者、显式只读与撤销，另验业务委托时限，过滤后分页。
+
+  - module: setup-audit-trail
+    product: P01
+    refs:
+      object: [SetupAuditTrail]
+    boundary: 设置变更可查。动作执行证据由写入方另存，按请求号关联，不能从设置历史推算资金结果。
+
+  - module: metadata
+    product: P02
+    refs:
+      rest: [deploy, checkDeployStatus, describeMetadata, describeValueType, listMetadata, readMetadata, retrieve, checkRetrieveStatus]
+      metadata: [CustomObject, CustomField, DeployOptions, DeployResult, DescribeMetadataResult, DescribeValueTypeResult, ValueTypeField, ListMetadataQuery, FileProperties, ReadResult, RetrieveRequest, AsyncResult, RetrieveResult, Package, PackageTypeMembers]
+    boundary: 发现、读取、校验和取回 CustomObject 与 CustomField 的受控子集。按清单比较版本，下载时重验权限，部署完成不改变 Org 当前清单。
+
+  - module: sobjects
+    product: P02
+    refs:
+      rest: [describeGlobal, describeSObject, getRecord, createRecord, updateRecord]
+      partner: [DescribeSObjectResult, QueryResult, SaveResult]
+    boundary: 标准 Invoice 只读，创建超时先核对记录，条件更新校验修改时间，业务动作另验请求号和版本。
+
+  - module: logical-object-sql
+    product: P04
+    refs:
+      rest: [query, queryMore, queryAll, queryAllMore, namedQuery]
+    boundary: 采用受控的 PostgreSQL SELECT。按生效元数据绑定逻辑对象和字段，投影与筛选均验权。先限制可见记录再统计和分页，续页重新授权。
+
+  - module: rest-api
+    product: P04
+    refs:
+      rest: [versions, resources, getSObjectByExternalId]
+      sample: [REST/Versions]
+    boundary: 发现可用能力。查账通过 sObjects 按外部编号读取，Billing 管理事实，权限和限额错误以 errorCode 区分。
+
+  - module: invocable-actions
+    product: P04
+    refs:
+      rest: [listActions, listStandardActions, listCustomActionTypes, listCustomActions, describeStandardAction, describeCustomAction, invokeStandardAction, invokeCustomAction]
+    boundary: 按定义发现与调用受信处理程序，执行时重验权。请求号、冲突、重试结果和停用后办结由实际写入方保证。
+
+  - module: platform-events
+    product: P05
+    refs:
+      rest: [eventSchema, eventSchemaByName]
+      rpc: [GetTopic, GetSchema, Subscribe, Publish, PublishStream, ManagedSubscribe]
+      proto: [TopicInfo, FetchRequest, FetchResponse, ConsumerEvent, ReplayPreset, PublishRequest, PublishResponse]
+      sample: [Event Platform/Event Schema/Platform Event Schema by Schema ID, Event Platform/Event Schema/Platform Event Schema by Event Name]
+    boundary: 只有已提交的事实可以投递，按订阅与事件去重。重放位置与事件 ID 分开，另定确认进度和过期补查。仅限授权发布方发布业务事实。
+
+  - module: packaging
+    product: P08
+    refs:
+      tooling: [Package2, Package2Version, Package2VersionCreateRequest, SubscriberPackageVersion, PackageInstallRequest, InstalledSubscriberPackage]
+      rest: [queryTooling, describeTooling, createTooling, getTooling]
+    boundary: Tooling 查询用受控的逻辑对象 SQL，另验管理权限。采用包、版本、安装请求与已安装清单的区分。安装和按 Org 启用分开，失败保留旧清单，停用保留在途路径。
+
+  - module: governor-limits
+    product: P01
+    refs:
+      rest: [limits]
+    boundary: 参考组织用量与剩余额度，另按应用和执行类别隔离并发、页长和批次。聚合视图不授权跨租户读取。
+
+  - module: permission-sets
+    product: P01
+    refs:
+      metadata: [PermissionSetGroup, SharingRules, RestrictionRule]
+      object: [Group, GroupMember, LoginHistory, EventLogFile]
+    boundary: 岗位组合、规则共享和访问来源解释分别对接授权、共享与监控。
+
+  - module: metadata
+    product: P02
+    refs:
+      metadata: [ValidationRule, CustomMetadata, RecordType, GlobalValueSet, Layout, CustomApplication]
+      rest: [cancelDeploy, deployRecentValidation, createMetadata, updateMetadata, upsertMetadata, deleteMetadata, renameMetadata]
+    boundary: 按元数据类型和操作逐项开放，先查依赖、存量数据与迁移影响。
+
+  - module: Flow
+    product: P03
+    refs:
+      rest: [approvals, processApprovals, cancelApprovalSubmission, recallApprovalSubmission, reassignApprovalWorkItem, reviewApprovalWorkItem]
+      metadata: [Flow, ApprovalProcess]
+      tooling: [FlowDefinition]
+      object: [ProcessInstance, ProcessInstanceWorkitem, ProcessInstanceStep]
+      sample: [REST/Actions/Launch Flow, REST/Processes/Process Approvals, REST/Processes/Process Approvals Submit]
+    boundary: 经典审批资源与 Flow 分开评估。补版本、等待、转交、超时、回调和补办，批准后业务方再次核验。
+
+  - module: Integration
+    product: P05
+    refs:
+      metadata: [NamedCredential, ExternalCredential]
+      tooling: [PlatformEventChannel, PlatformEventChannelMember, ManagedEventSubscription]
+      rest: [getUpdated, getDeleted, upsertByExternalId]
+      sample: [Bulk v2/*, Connect/Named Credential/*, Event Platform/Custom Channels/*, Event Platform/Managed Event Subscriptions/*]
+    boundary: 凭据分环境。批量快照、CDC、业务事件各自留进度，断点超窗后按原业务号补查差异。
+
+  - module: Files
+    product: P06
+    refs:
+      rest: [downloadVersion, fileContent, userFiles, fileInformation, fileShares, deleteFile]
+      object: [ContentDocument, ContentVersion, ContentDocumentLink]
+      sample: [Connect/File/*]
+    boundary: 固定凭证版本，下载重新核验记录与文件授权，控制转发与留存。
+
+  - module: Notifications
+    product: P06
+    refs:
+      metadata: [CustomNotificationType]
+      rest: [customNotificationAction]
+    boundary: 渠道受理、送达、阅读与审批决定分别记录。
+
+  - module: Reports and Dashboards
+    product: P07
+    refs:
+      metadata: [Report, Dashboard]
+      rest: [recentReports, runReport, runReportAsync, reportInstance, dashboard]
+    boundary: 报表定义、运行实例、明细与导出统一验权，B03 定义粒度、截止时间、币种与唯一归因。
+
+  - module: Agent Actions
+    product: P09
+    refs:
+      metadata: [GenAiFunction]
+    boundary: 平台按身份暴露工具定义，Sora 维护会话、知识、事项和人工确认。执行复用普通动作授权。
+
+# 未单列的操作沿用所在资源组的职责边界。
+byTag:
+  Resources: { product: P04, boundary: 导航与接口发现均按当前应用、许可和身份裁剪。 }
+  Limits: { product: P01, boundary: 组织统计需要管理权限，数量不能作为可见记录清单。 }
+  sObjects: { product: P02, boundary: 按对象及字段操作权限区分创建、更新和删除，标准业务对象受写入方约束。 }
+  Query and Search: { product: P04, boundary: 按关键词与结构化参数检索，搜索与联想按权限过滤，翻页重新验权。 }
+  Invocable Actions: { product: P04, boundary: 只返回可发现动作的头信息，不泄露已撤权的资源。 }
+  Tooling API: { product: P08, boundary: 开发与部署权限分开，跨环境操作须明确目标。 }
+  Reports and Dashboards: { product: P07, boundary: 文件夹共享不能绕过数据授权。运行、订阅和下载分别验权。 }
+  OAuth 2.0 and Identity: { product: P01, boundary: 凭据、会话和应用管理独立授权。日志不得含令牌或口令。 }
+  Platform Events: { product: P01, boundary: 事件日志下载须重新核验审计范围和保留期。 }
+  Bulk API 2.0: { product: P05, boundary: 查询采用逻辑对象 SQL，执行和下载时重验权限。分别核对作业、批次和单行结果，按业务键恢复失败行。 }
+  Composite: { product: P04, boundary: 子请求独立校验授权，按资源的回滚语义核验部分成功。 }
+  Approvals and Flow: { module: Flow, product: P03, boundary: Flow 和审批须校验执行身份，防止重复执行业务动作。 }
+  User Interface API: { product: P04, boundary: 布局、最近访问、候选值和记录按相同权限裁剪。 }
+  Layouts and List Views: { product: P02, boundary: 布局与快捷动作不扩大对象及字段权限。 }
+  Files: { product: P06, boundary: 分别校验上传、关联、共享与下载权限，保留原始凭证版本。 }
+  Named Credentials: { product: P05, boundary: 凭据按环境隔离，凭据管理和调用委托分别授权。 }
+  Consent and Portability: { product: P01, boundary: 按用途、渠道和时刻检查同意范围，导出单独授权。 }
+  Knowledge: { product: P09, boundary: 按渠道、分类与语言限制召回，阅读详情时重新验权。 }
+  Scheduler: { product: F06, boundary: 候选资源还须符合服务区域、技能和可用性。工单归属与派工由现场服务负责。 }

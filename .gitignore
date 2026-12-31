@@ -1,0 +1,15 @@
+# pnpm 工作区依赖及误用 npm 时生成的根锁文件
+node_modules/
+/package-lock.json
+/.idea/
+
+# 官网、开发者文档和 TypeScript 构建产物
+/apps/web/dist/
+/apps/docs/.docusaurus/
+/apps/docs/build/
+/target/
+*.tsbuildinfo
+
+/apps/**/.env*.local
+/apps/web/.ssr/
+/apps/web/public/developers/downloads/

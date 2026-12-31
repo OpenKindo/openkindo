@@ -1,0 +1,12 @@
+packages:
+  - apps/*
+  - platform
+  - platform/apps/*
+  - products/*
+  - contracts
+
+saveExact: true
+allowBuilds:
+  esbuild: false
+  # Scalar 仅使用预打包的浏览器文件，无需切换本地 Vue 版本。
+  vue-demi: false

@@ -1,0 +1,11 @@
+{
+  "extends": "../tsconfig.json",
+  "include": ["generated/client.ts"],
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "../target/types",
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "noEmit": false
+  }
+}

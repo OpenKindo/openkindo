@@ -1,0 +1,8 @@
+extends:
+  - recommended
+rules:
+  operation-operationId: error
+  operation-summary: error
+  operation-description: error
+  no-invalid-media-type-examples: error
+  no-invalid-parameter-examples: error

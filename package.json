@@ -1,0 +1,24 @@
+{
+  "name": "kindo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json && tsc -p apps/web/tsconfig.json",
+    "sf": "node tools/salesforce.mjs",
+    "contract": "node tools/check-contract.mjs && node tools/salesforce.mjs && redocly lint contracts/public/platform/v1.openapi.yaml && redocly bundle contracts/public/platform/v1.openapi.yaml -o contracts/generated/openapi.json && orval -c orval.config.mjs && tsc -p contracts/tsconfig.json && node tools/preview.mjs",
+    "verify": "pnpm contract && pnpm typecheck && node --test tools/invoice.test.mjs tools/platform.test.mjs apps/web/pro-estimate.test.mjs && pnpm --filter @kindo/web build:local",
+    "dev": "pnpm contract && pnpm --filter @kindo/web dev",
+    "build": "pnpm contract && pnpm --filter @kindo/web build",
+    "preview": "pnpm --filter @kindo/web preview",
+    "publish:github": "node tools/publish-github.mjs"
+  },
+  "devDependencies": {
+    "@redocly/cli": "2.99.0",
+    "@salesforce/types": "1.9.0",
+    "@scalar/api-reference": "1.89.0",
+    "@types/node": "24.19.5",
+    "orval": "8.57.0",
+    "typescript": "7.1.2",
+    "yaml": "2.9.1"
+  }
+}
